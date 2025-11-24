@@ -166,4 +166,36 @@ function getWeekNumber(d) {
   const numberOfDays = Math.floor((d - oneJan) / (24 * 60 * 60 * 1000));
   return Math.ceil((d.getDay() + 1 + numberOfDays) / 7);
 }
+
+function getOverallTotal(filteredExpenses) {
+  return tilteredExpenses.reduce((acc, exp) => acc + exp.amount, 0);
+}
+
+function getOverallTotalSQL(filter = 'all') {
+  let query = 'SELECT SUM (amount) AS total FROM expenses';
+
+  if (filter ==='week') {
+    query += " WHERE date >= date('now', '-7 days')";
+  } else if (filter === 'month') {
+    query += " WHERE date >= date ('now', '-1 month')";
+  }
+  return new Promise ((resolve, reject) => {
+    db.transaction (tx => {
+      tx.executeSql (query, [], (_, { rows }) => {
+        resolve (rows.item(0).total || 0);
+      }, (_, error) => {
+        reject (error);
+      });
+      });
+    });
+  };
+
+  function getTotalsByCatehory(filteredExpenses) {
+    const totals = {};
+    filteredExpenses.forEach (exp => {
+      totals[exp.category] = (totals[exp.category] || 0) + exp.amount;
+    });
+    return totals;
+  }
+  
 }
