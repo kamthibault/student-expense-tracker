@@ -127,5 +127,43 @@ function FilterControls({ onChangeFilter}) {
     </div>
   );
 }
+function getExpenses(filter = 'all') {
+  let query = 'SELECT * FROM expenses';
 
+  if (filter === 'week') {
+    query += ` WHERE date >= date('now', '-7 days')`;
+  } else if (filter === 'month') {
+    query += ` WHERE date >= date('now', '-1 month')`;
+  }
+  return new Promise((resolve, reject) => {
+    db.isInTransactionAsync(tx => {
+      tx.executeSql(query, [], (_, { rows }) => {
+        resolve(rows._array);
+      }, (_, error) => reject(error));
+      });
+    });
+  };
+
+  function filterExpenses(expenses, filter) {
+  const today = new Date();
+  if (filter === 'week') {
+    const currentWeek = getWeekNumber(today);
+    return expenses.filter(exp => getWeekNumber(new Date(exp.date)) === currentWeek);
+  }
+  if (filter === 'month') {
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    return expenses.filter(exp => {
+      const d = new Date(exp.date);
+      return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    });
+  }
+  return expenses; // All
+}
+
+function getWeekNumber(d) {
+  const oneJan = new Date(d.getFullYear(), 0, 1);
+  const numberOfDays = Math.floor((d - oneJan) / (24 * 60 * 60 * 1000));
+  return Math.ceil((d.getDay() + 1 + numberOfDays) / 7);
+}
 }
