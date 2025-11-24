@@ -197,5 +197,50 @@ function getOverallTotalSQL(filter = 'all') {
     });
     return totals;
   }
-  
+
+  function renderItem({ item }) {
+  return (
+    <View style={styles.row}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.category}>{item.category}</Text>
+        <Text style={styles.note}>{item.note}</Text>
+        <Text style={styles.date}>{item.date}</Text>
+      </View>
+      <Text style={styles.amount}>${Number(item.amount).toFixed(2)}</Text>
+      <TouchableOpacity onPress={() => openEdit(item)} style={styles.editBtn}>
+        <Text style={styles.editText}>Edit</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+const [editing, setEditing] = useState(null);
+
+function openEdit(expense) {
+  setEditing(expense);
 }
+function closedit() {
+  setEditing(null);
+}
+  }
+  async function saveEdit() {
+    if (!editing) return;
+    const amountNumber = parseFloat(editing.amount);
+    const category = (editing.category || '').trim();
+    const note = (editing.note || '').trim();
+    const date = editing.date || new Date().toISOString().split('T')[0];
+
+    if (!amountNumber || amountNumber <= 0 || !category) {
+      alert ('Amount and category are required.');
+      return;
+    }
+
+    await db.runAsync (
+      `UPDATE expenses
+      SET amount =?, category = ?, note = ?, date = ?
+      WHERE id = ?; `,
+      [amountNumber, category, note || null, date, editing.id]
+    );
+    await loadExpenses();
+    
+  }
+}  
