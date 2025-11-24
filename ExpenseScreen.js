@@ -108,5 +108,24 @@ export default function ExpenseScreen() {
     );
   });
 
-  
+ function addExpense(amount, category, note) {
+  const today = new Date().toISOString().split('T')[0];
+  db.isInTransactionAsync (tx => {
+    tx.executeSql (
+      `INSERT INTO expenses (amount, category, note, date)
+      VALUES (?, ?, ?, ?);`,
+      [amount, category, note, today]
+    );
+  });
+ }
+function FilterControls({ onChangeFilter}) {
+  return (
+    <div>
+      <button onClick={() => onchange('all')}>All</button>
+      <button onClick={() => onchange('week')}>This Week</button>
+      <button onClick={() => onchange('month')}>This Month</button>
+    </div>
+  );
+}
+
 }
